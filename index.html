@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee Voice Survey</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #f7f6f3;
+    --white: #ffffff;
+    --dark: #1a1a1a;
+    --muted: #6b6b6b;
+    --border: #e2e0da;
+    --accent: #2d5a8e;
+    --accent-light: #eef3fa;
+    --danger: #c0392b;
+    --success: #27ae60;
+    --tag: #f0ede6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Sarabun', sans-serif;
+    color: var(--dark);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  .survey-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .anon-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--success);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.3rem 0.8rem;
+    border-radius: 2rem;
+    margin-bottom: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  .survey-header h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+
+  .survey-header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  /* PROGRESS */
+  .progress-wrap {
+    margin-bottom: 2rem;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* SECTION */
+  .section {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.8rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .section-tag {
+    display: inline-block;
+    background: var(--tag);
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.7rem;
+    border-radius: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .section h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 1.2rem;
+    line-height: 1.4;
+  }
+
+  /* QUESTION */
+  .question {
+    margin-bottom: 1.5rem;
+  }
+
+  .question:last-child { margin-bottom: 0; }
+
+  .question label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+    line-height: 1.5;
+  }
+
+  .question .sublabel {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 400;
+    display: block;
+    margin-bottom: 0.6rem;
+  }
+
+  /* RADIO / CHECKBOX */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.6rem 0.9rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.88rem;
+  }
+
+  .option:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .option input { accent-color: var(--accent); cursor: pointer; }
+
+  .option.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  /* SCALE */
+  .scale-wrap {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.4rem;
+  }
+
+  .scale-btn {
+    aspect-ratio: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .scale-btn:hover { border-color: var(--accent); background: var(--accent-light); }
+  .scale-btn.active { border-color: var(--accent); background: var(--accent); color: white; }
+
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+  }
+
+  /* SELECT */
+  select, input[type="number"], textarea {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.9rem;
+    color: var(--dark);
+    background: white;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+
+  select:focus, input[type="number"]:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.2rem 0;
+  }
+
+  /* SUBMIT */
+  .submit-wrap {
+    text-align: center;
+    margin-top: 2rem;
+  }
+
+  .btn-submit {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0.9rem 3rem;
+    border-radius: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+
+  .btn-submit:hover { background: #1e3f6a; transform: translateY(-1px); }
+  .btn-submit:active { transform: translateY(0); }
+
+  .submit-note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.8rem;
+  }
+
+  /* THANK YOU */
+  .thankyou {
+    display: none;
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .thankyou .icon { font-size: 3rem; margin-bottom: 1rem; }
+  .thankyou h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .thankyou p { color: var(--muted); font-size: 0.9rem; }
+
+  /* ALREADY DONE */
+  .already-done {
+    display: none;
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .already-done .icon { font-size: 3rem; margin-bottom: 1rem; }
+  .already-done h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+  }
+  .already-done p { color: var(--muted); font-size: 0.9rem; }
+
+  @media (max-width: 480px) {
+    .section { padding: 1.2rem; }
+    .scale-wrap { grid-template-columns: repeat(5, 1fr); gap: 0.3rem; }
+    .scale-btn { font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="survey-header">
+    <div class="anon-badge">🔒 ไม่ระบุตัวตน — Anonymous</div>
+    <h1>Employee Voice<br>แบบสำรวจความคิดเห็นพนักงาน</h1>
+    <p>คำตอบของคุณจะไม่ระบุตัวตน และจะถูกนำเสนอต่อผู้บริหารในภาพรวม<br>กรุณาตอบตามความเป็นจริง</p>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>ความคืบหน้า</span>
+      <span id="progress-text">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- ALREADY DONE -->
+  <div class="already-done" id="already-done">
+    <div class="icon">✅</div>
+    <h2>คุณได้ทำแบบสำรวจนี้ไปแล้ว</h2>
+    <p>ขอบคุณที่ร่วมแสดงความคิดเห็น<br>แต่ละอุปกรณ์สามารถตอบได้เพียง 1 ครั้งเท่านั้น</p>
+  </div>
+
+  <!-- FORM -->
+  <form id="survey-form">
+
+    <!-- SECTION 1 -->
+    <div class="section">
+      <span class="section-tag">📊 ภาระงาน</span>
+      <h2>Workload — ปริมาณงาน</h2>
+
+      <div class="question">
+        <label>1. ปริมาณงานของคุณเพิ่มขึ้นจาก 5 ปีที่แล้วแค่ไหน?</label>
+        <div class="options">
+          <label class="option"><input type="radio" name="q1" value="ไม่เปลี่ยนแปลง"> ไม่เปลี่ยนแปลง</label>
+          <label class="option"><input type="radio" name="q1" value="เพิ่มขึ้นประมาณ 25%"> เพิ่มขึ้นประมาณ 25%</label>
+          <label class="option"><input type="radio" name="q1" value="เพิ่มขึ้นประมาณ 50%"> เพิ่มขึ้นประมาณ 50%</label>
+          <label class="option"><input type="radio" name="q1" value="เพิ่มขึ้นมากกว่า 75%"> เพิ่มขึ้นมากกว่า 75%</label>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="question">
+        <label>2. คุณรับผิดชอบงานที่เกินขอบเขตตำแหน่งเดิมของคุณไหม?</label>
+        <div class="options">
+          <label class="option"><input type="radio" name="q2" value="ไม่มี"> ไม่มี</label>
+          <label class="option"><input type="radio" name="q2" value="มีบางส่วน"> มีบางส่วน</label>
+          <label class="option"><input type="radio" name="q2" value="มีมาก"> มีมาก และทำเป็นประจำ</label>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="question">
+        <label>3. คุณรับผิดชอบงานแทนตำแหน่งที่ว่างหรือถูกลดพนักงานลงไปไหม?</label>
+        <span class="sublabel">เช่น ทำงานแทนคนที่ออกไปและยังไม่มีการจ้างใหม่</span>
+        <div class="options">
+          <label class="option"><input type="radio" name="q3" value="ไม่มี"> ไม่มี</label>
+          <label class="option"><input type="radio" name="q3" value="ใช่ บางส่วน"> ใช่ บางส่วน</label>
+          <label class="option"><input type="radio" name="q3" value="ใช่ รับแทนเต็มๆ"> ใช่ รับงานแทนเต็มๆ โดยไม่มีค่าตอบแทนเพิ่ม</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="section">
+      <span class="section-tag">💰 ค่าตอบแทน</span>
+      <h2>Compensation — เงินเดือนและโบนัส</h2>
+
+      <div class="question">
+        <label>4. คุณไม่ได้รับการปรับเงินเดือนมากี่ปีแล้ว?</label>
+        <select name="q4">
+          <option value="">-- เลือก --</option>
+          <option value="1 ปี">1 ปี</option>
+          <option value="2 ปี">2 ปี</option>
+          <option value="3 ปี">3 ปี</option>
+          <option value="4 ปี">4 ปี</option>
+          <option value="5 ปีขึ้นไป">5 ปีขึ้นไป</option>
+        </select>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="question">
+        <label>5. คุณไม่ได้รับโบนัสมากี่ปีแล้ว?</label>
+        <select name="q5">
+          <option value="">-- เลือก --</option>
+          <option value="ได้รับทุกปี">ได้รับทุกปี</option>
+          <option value="1 ปี">1 ปี</option>
+          <option value="2 ปี">2 ปี</option>
+          <option value="3 ปี">3 ปี</option>
+          <option value="4 ปี">4 ปี</option>
+          <option value="5 ปีขึ้นไป">5 ปีขึ้นไป</option>
+        </select>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="question">
+        <label>6. คุณคาดหวังการปรับเงินเดือนเท่าไร?</label>
+        <div class="options">
+          <label class="option"><input type="radio" name="q6" value="3%"> 3%</label>
+          <label class="option"><input type="radio" name="q6" value="5%"> 5%</label>
+          <label class="option"><input type="radio" name="q6" value="8%"> 8%</label>
+          <label class="option"><input type="radio" name="q6" value="10%+"> 10% ขึ้นไป</label>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="question">
+        <label>7. ค่าตอบแทนปัจจุบันสะท้อนกับงานที่คุณทำอยู่ไหม?</label>
+        <div class="scale-wrap" data-name="q7">
+          <button type="button" class="scale-btn" data-val="1">1</button>
+          <button type="button" class="scale-btn" data-val="2">2</button>
+          <button type="button" class="scale-btn" data-val="3">3</button>
+          <button type="button" class="scale-btn" data-val="4">4</button>
+          <button type="button" class="scale-btn" data-val="5">5</button>
+        </div>
+        <div class="scale-labels"><span>ไม่สะท้อนเลย</span><span>สะท้อนอย่างเหมาะสม</span></div>
+        <input type="hidden" name="q7" id="q7-val">
+      </div>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="section">
+      <span class="section-tag">🚪 ความตั้งใจอยู่ต่อ</span>
+      <h2>Retention — คุณจะอยู่ต่อไหม?</h2>
+
+      <div class="question">
+        <label>8. คุณกำลังมองหางานใหม่อยู่ไหม?</label>
+        <div class="options">
+          <label class="option"><input type="radio" name="q8" value="ไม่มี"> ไม่มี ยังพอใจอยู่</label>
+          <label class="option"><input type="radio" name="q8" value="กำลังคิด"> กำลังคิดอยู่</label>
+          <label class="option"><input type="radio" name="q8" value="ใช่ กำลังหาอยู่"> ใช่ กำลังหาอยู่</label>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="question">
+        <label>9. ถ้าไม่มีการปรับเงินเดือนในปีนี้ คุณจะยังอยู่กับบริษัทต่อไหม?</label>
+        <div class="options">
+          <label class="option"><input type="radio" name="q9" value="ใช่ จะอยู่ต่อ"> ใช่ จะอยู่ต่อ</label>
+          <label class="option"><input type="radio" name="q9" value="ไม่แน่ใจ"> ไม่แน่ใจ</label>
+          <label class="option"><input type="radio" name="q9" value="ไม่ คงจะออก"> ไม่ คงจะออกในอนาคตอันใกล้</label>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="question">
+        <label>10. คุณจะแนะนำให้คนอื่นมาทำงานที่นี่ไหม? (eNPS)</label>
+        <div class="scale-wrap" data-name="q10">
+          <button type="button" class="scale-btn" data-val="1">1</button>
+          <button type="button" class="scale-btn" data-val="2">2</button>
+          <button type="button" class="scale-btn" data-val="3">3</button>
+          <button type="button" class="scale-btn" data-val="4">4</button>
+          <button type="button" class="scale-btn" data-val="5">5</button>
+        </div>
+        <div class="scale-labels"><span>ไม่แนะนำเลย</span><span>แนะนำอย่างยิ่ง</span></div>
+        <input type="hidden" name="q10" id="q10-val">
+      </div>
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="section">
+      <span class="section-tag">💬 เพิ่มเติม</span>
+      <h2>อยากบอกอะไรผู้บริหาร?</h2>
+
+      <div class="question">
+        <label>11. มีอะไรที่อยากให้ผู้บริหารรับรู้หรือปรับปรุงบ้าง?</label>
+        <span class="sublabel">ไม่บังคับ — ตอบหรือไม่ก็ได้</span>
+        <textarea name="q11" placeholder="พิมพ์ที่นี่..."></textarea>
+      </div>
+    </div>
+
+    <div class="submit-wrap">
+      <button type="submit" class="btn-submit">ส่งแบบสำรวจ →</button>
+      <p class="submit-note">🔒 คำตอบของคุณเป็นความลับและไม่ระบุตัวตน</p>
+    </div>
+
+  </form>
+
+  <!-- THANK YOU -->
+  <div class="thankyou" id="thankyou">
+    <div class="icon">🙏</div>
+    <h2>ขอบคุณมากค่ะ!</h2>
+    <p>เสียงของคุณมีความหมาย<br>คำตอบทั้งหมดจะถูกนำเสนอในภาพรวมต่อผู้บริหาร</p>
+  </div>
+
+</div>
+
+<script>
+  const STORAGE_KEY = 'employee_survey_done_v1';
+
+  // Check if already submitted
+  if (localStorage.getItem(STORAGE_KEY)) {
+    document.getElementById('survey-form').style.display = 'none';
+    document.getElementById('already-done').style.display = 'block';
+    document.querySelector('.progress-wrap').style.display = 'none';
+    document.querySelector('.survey-header').style.display = 'none';
+  }
+
+  // Scale buttons
+  document.querySelectorAll('.scale-wrap').forEach(wrap => {
+    const name = wrap.dataset.name;
+    const hidden = document.getElementById(name + '-val');
+    wrap.querySelectorAll('.scale-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        wrap.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (hidden) hidden.value = btn.dataset.val;
+        updateProgress();
+      });
+    });
+  });
+
+  // Option styling
+  document.querySelectorAll('.option input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      const name = radio.name;
+      document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+        r.closest('.option').classList.remove('selected');
+      });
+      radio.closest('.option').classList.add('selected');
+      updateProgress();
+    });
+  });
+
+  // Select change
+  document.querySelectorAll('select').forEach(sel => {
+    sel.addEventListener('change', updateProgress);
+  });
+
+  // Progress
+  function updateProgress() {
+    const total = 10; // q1-q10
+    let answered = 0;
+
+    for (let i = 1; i <= 10; i++) {
+      const name = 'q' + i;
+      const radio = document.querySelector(`input[name="${name}"]:checked`);
+      const select = document.querySelector(`select[name="${name}"]`);
+      const hidden = document.getElementById(name + '-val');
+
+      if (radio || (select && select.value) || (hidden && hidden.value)) {
+        answered++;
+      }
+    }
+
+    const pct = Math.round((answered / total) * 100);
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-text').textContent = pct + '%';
+  }
+
+  // Submit
+  document.getElementById('survey-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    // Collect answers
+    const answers = {};
+    for (let i = 1; i <= 11; i++) {
+      const name = 'q' + i;
+      const radio = document.querySelector(`input[name="${name}"]:checked`);
+      const select = document.querySelector(`select[name="${name}"]`);
+      const textarea = document.querySelector(`textarea[name="${name}"]`);
+      const hidden = document.getElementById(name + '-val');
+
+      if (radio) answers[name] = radio.value;
+      else if (select && select.value) answers[name] = select.value;
+      else if (textarea) answers[name] = textarea.value;
+      else if (hidden && hidden.value) answers[name] = hidden.value;
+      else answers[name] = '-';
+    }
+
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxa8UTofAJPxIrZKRRHIm3o3VVDqJcgJwvYctOXxK3VdKJuZ7ulpOJXOIbpT5ttrSHn/exec';
+
+    // Lock this device first
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      submitted: new Date().toISOString(),
+      answers: answers
+    }));
+
+    // Show thank you immediately
+    document.getElementById('survey-form').style.display = 'none';
+    document.querySelector('.progress-wrap').style.display = 'none';
+    document.getElementById('thankyou').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Send to Google Sheet in background
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(answers)
+    }).catch(err => console.log('Sheet error:', err));
+  });
+</script>
+
+</body>
+</html>
